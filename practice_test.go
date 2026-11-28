@@ -24,6 +24,14 @@ func TestExample(t *testing.T) {
 func TestCreateUser(t *testing.T) {
 	resp, err := sendRequest()
 
+	if err != nil {
+		t.Fatalf("Failed to send request: %v", err)
+	}
+
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("Expected status code %d but got %d", http.StatusNotFound, resp.StatusCode)
+	}
+
 	requireNotFound(t, err)
 	t.Log(resp.StatusCode)
 }
