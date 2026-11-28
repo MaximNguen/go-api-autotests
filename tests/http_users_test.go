@@ -139,3 +139,66 @@ func TestHTTPUpdateUser(t *testing.T) {
 	assert.Equal(t, request.FirstName, result.User.FirstName)
 	assert.Equal(t, request.MiddleName, result.User.MiddleName)
 }
+
+func TestHTTPGetUserMe(t *testing.T) {
+	userRequest := createUserRequest{
+		Email:      gofakeit.Email(),
+		Password:   gofakeit.Password(true, true, true, true, false, 12),
+		LastName:   gofakeit.LastName(),
+		FirstName:  gofakeit.FirstName(),
+		MiddleName: gofakeit.FirstName(),
+	}
+
+	client := resty.New().
+		SetBaseURL("http://localhost:8000/api/v1")
+
+	var createdUser userResponse
+
+	resp, err := client.R().
+		SetBody(userRequest).
+		SetResult(&createdUser).
+		Post("/users")
+
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, http.StatusOK, resp.StatusCode())
+	require.NotEmpty(t, createdUser.User.ID)
+
+	t.Logf("created user with ID %s", createdUser.User.ID)
+
+	authRequest := loginRequest{
+		Email:    userRequest.Email,
+		Password: userRequest.Password,
+	}
+
+	var loginResult loginResponse
+
+	resp, err = client.R().
+		SetBody(authRequest).
+		SetResult(&loginResult).
+		Post("/authentication/login")
+
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, http.StatusOK, resp.StatusCode())
+	require.NotEmpty(t, loginResult.Token)
+
+	t.Logf("user logged in with token %s", loginResult.Token)
+
+	var result userResponse
+
+	resp, err = client.R().
+		SetHeader("Authorization", "Bearer "+loginResult.Token.AccessToken).
+		SetResult(&result).
+		Get("/users/me")
+
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Equal(t, http.StatusOK, resp.StatusCode())
+
+	assert.Equal(t, createdUser.User.ID, result.User.ID)
+	assert.Equal(t, userRequest.Email, result.User.Email)
+	assert.Equal(t, userRequest.LastName, result.User.LastName)
+	assert.Equal(t, userRequest.FirstName, result.User.FirstName)
+	assert.Equal(t, userRequest.MiddleName, result.User.MiddleName)
+}
