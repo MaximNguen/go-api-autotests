@@ -1,8 +1,6 @@
 package tests
 
 import (
-	"testing"
-
 	"github.com/Nikita-Filonov/axiom"
 	"github.com/stretchr/testify/assert"
 )
@@ -21,10 +19,30 @@ var usersRunner = testRunner.Join(
 )
 
 func (s *AxiomSuite) TestUserCanBeCreated() {
+	testCase := axiom.NewCase(
+		axiom.WithCaseName("user can be created"),
+		axiom.WithCaseMeta(
+			axiom.WithMetaTag("create"),
+		),
+	)
 
+	s.RunCase(testCase, func(cfg *axiom.Config) {
+		user := axiomUser{
+			Email:  "student@example.com",
+			Active: true,
+		}
+
+		assert.Equal(
+			cfg.T(),
+			[]string{"axiom", "users", "create"},
+			cfg.Meta.Tags,
+		)
+		assert.Equal(cfg.T(), "student@example.com", user.Email)
+		assert.True(cfg.T(), user.Active)
+	})
 }
 
-func TestAxiomDeactivateUser(t *testing.T) {
+func (s *AxiomSuite) TestUserCanBeDeactivated() {
 	testCase := axiom.NewCase(
 		axiom.WithCaseName("user can be deactivated"),
 		axiom.WithCaseMeta(
@@ -32,7 +50,7 @@ func TestAxiomDeactivateUser(t *testing.T) {
 		),
 	)
 
-	usersRunner.RunCase(t, testCase, func(cfg *axiom.Config) {
+	s.RunCase(testCase, func(cfg *axiom.Config) {
 		user := axiomUser{
 			Email:  "student@example.com",
 			Active: true,
@@ -40,7 +58,11 @@ func TestAxiomDeactivateUser(t *testing.T) {
 
 		user.Active = false
 
-		assert.Equal(cfg.T(), []string{"axiom", "users", "deactivate"}, cfg.Meta.Tags)
+		assert.Equal(
+			cfg.T(),
+			[]string{"axiom", "users", "deactivate"},
+			cfg.Meta.Tags,
+		)
 		assert.False(cfg.T(), user.Active)
 	})
 }
