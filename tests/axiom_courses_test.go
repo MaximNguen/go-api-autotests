@@ -38,8 +38,10 @@ func TestAxiomPublishCourse(t *testing.T) {
 	testRunner.RunCase(t, testCase, func(cfg *axiom.Config) {
 		course := axiomCourse{
 			Title:     "Go API Autotests 1",
-			Published: true,
+			Published: false,
 		}
+
+		course.Published = true
 
 		assert.Equal(cfg.T(), "Go API Autotests 1", course.Title)
 		assert.True(cfg.T(), course.Published)
