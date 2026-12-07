@@ -41,12 +41,14 @@ func TestAxiomCreateUser(t *testing.T) {
 }
 
 func TestAxiomDeactivateUser(t *testing.T) {
-	testRunner := axiom.NewRunner()
 	testCase := axiom.NewCase(
 		axiom.WithCaseName("user can be deactivated"),
+		axiom.WithCaseMeta(
+			axiom.WithMetaTag("deactivate"),
+		),
 	)
 
-	testRunner.RunCase(t, testCase, func(cfg *axiom.Config) {
+	usersRunner.RunCase(t, testCase, func(cfg *axiom.Config) {
 		user := axiomUser{
 			Email:  "student@example.com",
 			Active: true,
@@ -54,6 +56,7 @@ func TestAxiomDeactivateUser(t *testing.T) {
 
 		user.Active = false
 
+		assert.Equal(cfg.T(), []string{"axiom", "users", "deactivate"}, cfg.Meta.Tags)
 		assert.False(cfg.T(), user.Active)
 	})
 }
