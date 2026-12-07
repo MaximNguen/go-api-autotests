@@ -42,7 +42,7 @@ func (s *AxiomSuite) TestCourseCanBePublished() {
 	testCase := axiom.NewCase(
 		axiom.WithCaseName("course can be published"),
 		axiom.WithCaseMeta(
-			axiom.WithMetaTag("published"),
+			axiom.WithMetaTag("publish"),
 		),
 	)
 
@@ -54,7 +54,7 @@ func (s *AxiomSuite) TestCourseCanBePublished() {
 
 		course.Published = true
 
-		assert.Equal(cfg.T(), []string{"axiom", "courses", "published"}, cfg.Meta.Tags)
+		assert.Equal(cfg.T(), []string{"axiom", "courses", "publish"}, cfg.Meta.Tags)
 		assert.Equal(cfg.T(), "Go API Autotests", course.Title)
 		assert.True(cfg.T(), course.Published)
 	})
