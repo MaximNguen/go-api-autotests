@@ -13,7 +13,12 @@ type axiomUser struct {
 var usersRunner = testRunner.Join(
 	axiom.NewRunner(
 		axiom.WithRunnerMeta(
+			axiom.WithMetaFeature("Users"),
+			axiom.WithMetaSuite("User management"),
+			axiom.WithMetaSubSuite("Lifecycle"),
 			axiom.WithMetaTag("users"),
+			axiom.WithMetaLabel("owner", "users-team"),
+			axiom.WithMetaLabel("component", "users-service"),
 		),
 	),
 )
