@@ -36,6 +36,7 @@ func (s *AxiomSuite) TestCourseCanBeCreated() {
 	)
 
 	s.RunCase(testCase, func(cfg *axiom.Config) {
+
 		assert.Equal(cfg.T(), "Learning platform", cfg.Meta.Epic)
 		assert.Equal(cfg.T(), "Courses", cfg.Meta.Feature)
 		assert.Equal(cfg.T(), "Create course", cfg.Meta.Story)
