@@ -36,33 +36,52 @@ func (s *AxiomSuite) TestCourseCanBeCreated() {
 	)
 
 	s.RunCase(testCase, func(cfg *axiom.Config) {
-
-		assert.Equal(cfg.T(), "Learning platform", cfg.Meta.Epic)
-		assert.Equal(cfg.T(), "Courses", cfg.Meta.Feature)
-		assert.Equal(cfg.T(), "Create course", cfg.Meta.Story)
-		assert.Equal(cfg.T(), axiom.SeverityCritical, cfg.Meta.Severity)
-		assert.Equal(
-			cfg.T(),
-			[]string{"axiom", "courses", "create", "smoke"},
-			cfg.Meta.Tags,
+		var (
+			title  string
+			course axiomCourse
 		)
-		assert.Equal(cfg.T(), []string{"AXIOM-201"}, cfg.Meta.Issues)
-		assert.Equal(cfg.T(), []string{"COURSES-001"}, cfg.Meta.TestCases)
 
-		expectedLabels := map[string]string{
-			"owner":     "courses-team",
-			"component": "courses-service",
-		}
+		cfg.Setup("prepare course data", func() {
+			title = "Go API Autotests"
+		})
 
-		assert.Equal(cfg.T(), expectedLabels, cfg.Meta.Labels)
+		defer cfg.Teardown("clear course data", func() {
+			title = ""
+			course = axiomCourse{}
+		})
 
-		course := axiomCourse{
-			Title:     "Go API Autotests",
-			Published: false,
-		}
+		cfg.Step("check test metadata", func() {
+			assert.Equal(cfg.T(), "Learning platform", cfg.Meta.Epic)
+			assert.Equal(cfg.T(), "Courses", cfg.Meta.Feature)
+			assert.Equal(cfg.T(), "Create course", cfg.Meta.Story)
+			assert.Equal(cfg.T(), axiom.SeverityCritical, cfg.Meta.Severity)
+			assert.Equal(
+				cfg.T(),
+				[]string{"axiom", "courses", "create", "smoke"},
+				cfg.Meta.Tags,
+			)
+			assert.Equal(cfg.T(), []string{"AXIOM-201"}, cfg.Meta.Issues)
+			assert.Equal(cfg.T(), []string{"COURSES-001"}, cfg.Meta.TestCases)
 
-		assert.Equal(cfg.T(), "Go API Autotests", course.Title)
-		assert.False(cfg.T(), course.Published)
+			expectedLabels := map[string]string{
+				"owner":     "courses-team",
+				"component": "courses-service",
+			}
+
+			assert.Equal(cfg.T(), expectedLabels, cfg.Meta.Labels)
+		})
+
+		cfg.Step("create course", func() {
+			course = axiomCourse{
+				Title:     title,
+				Published: false,
+			}
+		})
+
+		cfg.Step("check created course", func() {
+			assert.Equal(cfg.T(), "Go API Autotests", course.Title)
+			assert.False(cfg.T(), course.Published)
+		})
 	})
 }
 
@@ -78,33 +97,49 @@ func (s *AxiomSuite) TestCourseCanBePublished() {
 	)
 
 	s.RunCase(testCase, func(cfg *axiom.Config) {
-		assert.Equal(cfg.T(), "Learning platform", cfg.Meta.Epic)
-		assert.Equal(cfg.T(), "Courses", cfg.Meta.Feature)
-		assert.Equal(cfg.T(), "Publish course", cfg.Meta.Story)
-		assert.Equal(cfg.T(), axiom.SeverityNormal, cfg.Meta.Severity)
-		assert.Equal(
-			cfg.T(),
-			[]string{"axiom", "courses", "publish", "regression"},
-			cfg.Meta.Tags,
+		var (
+			course axiomCourse
 		)
-		assert.Equal(cfg.T(), []string{"AXIOM-202"}, cfg.Meta.Issues)
-		assert.Equal(cfg.T(), []string{"COURSES-002"}, cfg.Meta.TestCases)
 
-		expectedLabels := map[string]string{
-			"owner":     "courses-team",
-			"component": "courses-service",
-		}
+		cfg.Setup("prepare unpublished course", func() {
+			course = axiomCourse{
+				Title:     "Go API Autotests",
+				Published: false,
+			}
+		})
 
-		assert.Equal(cfg.T(), expectedLabels, cfg.Meta.Labels)
+		defer cfg.Teardown("clear course data", func() {
+			course = axiomCourse{}
+		})
 
-		course := axiomCourse{
-			Title:     "Go API Autotests",
-			Published: false,
-		}
+		cfg.Step("check test metadata", func() {
+			assert.Equal(cfg.T(), "Learning platform", cfg.Meta.Epic)
+			assert.Equal(cfg.T(), "Courses", cfg.Meta.Feature)
+			assert.Equal(cfg.T(), "Publish course", cfg.Meta.Story)
+			assert.Equal(cfg.T(), axiom.SeverityNormal, cfg.Meta.Severity)
+			assert.Equal(
+				cfg.T(),
+				[]string{"axiom", "courses", "publish", "regression"},
+				cfg.Meta.Tags,
+			)
+			assert.Equal(cfg.T(), []string{"AXIOM-202"}, cfg.Meta.Issues)
+			assert.Equal(cfg.T(), []string{"COURSES-002"}, cfg.Meta.TestCases)
 
-		course.Published = true
+			expectedLabels := map[string]string{
+				"owner":     "courses-team",
+				"component": "courses-service",
+			}
 
-		assert.Equal(cfg.T(), "Go API Autotests", course.Title)
-		assert.True(cfg.T(), course.Published)
+			assert.Equal(cfg.T(), expectedLabels, cfg.Meta.Labels)
+		})
+
+		cfg.Step("publish course", func() {
+			course.Published = true
+		})
+
+		cfg.Step("check published course", func() {
+			assert.Equal(cfg.T(), "Go API Autotests", course.Title)
+			assert.True(cfg.T(), course.Published)
+		})
 	})
 }
