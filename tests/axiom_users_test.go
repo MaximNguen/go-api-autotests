@@ -109,6 +109,10 @@ func (s *AxiomSuite) TestUserCanBeDeactivated() {
 			axiom.WithMetaIssue("AXIOM-102"),
 			axiom.WithMetaTestCase("USERS-002"),
 		),
+		axiom.WithCaseContext(
+			axiom.WithContextRaw(s.T().Context()),
+			axiom.WithContextData("operation", "deactivate-user"),
+		),
 	)
 
 	s.RunCase(testCase, func(cfg *axiom.Config) {
@@ -123,6 +127,16 @@ func (s *AxiomSuite) TestUserCanBeDeactivated() {
 
 		defer cfg.Teardown("clear user data", func() {
 			user = axiomUser{}
+		})
+
+		cfg.Step("check test context", func() {
+			environment := axiom.MustContextValue[string](&cfg.Context, "environment")
+			service := axiom.MustContextValue[string](&cfg.Context, "service")
+			operation := axiom.MustContextValue[string](&cfg.Context, "operation")
+
+			assert.Equal(cfg.T(), "local", environment)
+			assert.Equal(cfg.T(), "users-service", service)
+			assert.Equal(cfg.T(), "deactivate-user", operation)
 		})
 
 		cfg.Step("check test metadata", func() {

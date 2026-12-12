@@ -14,5 +14,5 @@ var testRunner = axiom.NewRunner(
 	),
 	axiom.WithRunnerContext(
 		axiom.WithContextData("environment", "local"),
-	)
+	),
 )
