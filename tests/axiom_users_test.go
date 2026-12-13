@@ -5,11 +5,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-type axiomUser struct {
-	Email  string
-	Active bool
-}
-
 var usersRunner = testRunner.Join(
 	axiom.NewRunner(
 		axiom.WithRunnerMeta(
