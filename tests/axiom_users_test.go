@@ -18,6 +18,9 @@ var usersRunner = testRunner.Join(
 		axiom.WithRunnerContext(
 			axiom.WithContextData("service", "users-service"),
 		),
+		axiom.WithRunnerResource("user-client", userClientResource),
+		axiom.WithRunnerFixture("user-data", userDataFixture),
+		axiom.WithRunnerFixture("active-user", activeUserFixture),
 	),
 )
 
@@ -38,18 +41,10 @@ func (s *AxiomSuite) TestUserCanBeCreated() {
 	)
 
 	s.RunCase(testCase, func(cfg *axiom.Config) {
-		var (
-			email string
-			user  axiomUser
-		)
-		cfg.Setup("prepare user test data", func() {
-			email = "student@example.com"
-		})
+		client := axiom.MustResource[*axiomUserClient](cfg.Runner, "user-client")
+		data := axiom.GetFixture[axiomUserData](cfg, "user-data")
 
-		defer cfg.Teardown("clear user data", func() {
-			email = ""
-			user = axiomUser{}
-		})
+		var user *axiomUser
 
 		cfg.Step("check test context", func() {
 			environment := axiom.MustContextValue[string](&cfg.Context, "environment")
@@ -82,10 +77,7 @@ func (s *AxiomSuite) TestUserCanBeCreated() {
 		})
 
 		cfg.Step("create user", func() {
-			user = axiomUser{
-				Email:  email,
-				Active: true,
-			}
+			user = client.Create(data)
 		})
 
 		cfg.Step("check created user", func() {
@@ -111,18 +103,8 @@ func (s *AxiomSuite) TestUserCanBeDeactivated() {
 	)
 
 	s.RunCase(testCase, func(cfg *axiom.Config) {
-		var user axiomUser
-
-		cfg.Setup("prepare active user", func() {
-			user = axiomUser{
-				Email:  "student@example.com",
-				Active: true,
-			}
-		})
-
-		defer cfg.Teardown("clear user data", func() {
-			user = axiomUser{}
-		})
+		client := axiom.MustResource[*axiomUserClient](cfg.Runner, "user-client")
+		user := axiom.GetFixture[*axiomUser](cfg, "active-user")
 
 		cfg.Step("check test context", func() {
 			environment := axiom.MustContextValue[string](&cfg.Context, "environment")
@@ -147,7 +129,7 @@ func (s *AxiomSuite) TestUserCanBeDeactivated() {
 		})
 
 		cfg.Step("deactivate user", func() {
-			user.Active = false
+			client.Deactivate(user)
 		})
 
 		cfg.Step("check deactivated user", func() {
