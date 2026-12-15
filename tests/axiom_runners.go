@@ -15,6 +15,7 @@ var testRunner = axiom.NewRunner(
 	axiom.WithRunnerContext(
 		axiom.WithContextData("environment", "local"),
 	),
+	axiom.WithRunnerPlugins(durationPlugin()),
 	axiom.WithRunnerHooks(
 		axiom.WithBeforeAll(logBeforeAll),
 		axiom.WithAfterAll(logAfterAll),
