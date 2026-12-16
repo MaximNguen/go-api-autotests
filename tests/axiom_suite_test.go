@@ -42,5 +42,11 @@ func TestAxiomSuite(t *testing.T) {
 		axiom.WithSuiteTestRunner(coursesRunner),
 	)
 
+	testSuite.Test(
+		"course can be created with different titles",
+		(*AxiomSuite).TestCourseCanBeCreatedWithDifferentTitles,
+		axiom.WithSuiteTestRunner(coursesRunner),
+	)
+
 	testSuite.Run()
 }
