@@ -31,6 +31,12 @@ func TestAxiomSuite(t *testing.T) {
 	)
 
 	testSuite.Test(
+		"user can be created with different emails",
+		(*AxiomSuite).TestUserCanBeCreatedWithDifferentEmails,
+		axiom.WithSuiteTestRunner(usersRunner),
+	)
+
+	testSuite.Test(
 		"course can be published",
 		(*AxiomSuite).TestCourseCanBePublished,
 		axiom.WithSuiteTestRunner(coursesRunner),
