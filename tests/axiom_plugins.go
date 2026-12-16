@@ -41,3 +41,37 @@ func durationPlugin() axiom.Plugin {
 		})
 	}
 }
+
+func stepCounterPlugin() axiom.Plugin {
+	return func(cfg *axiom.Config) {
+		stepCount := 0
+
+		cfg.Runtime.EmitStepWrap(func(name string, next axiom.StepAction) axiom.StepAction {
+			return func() {
+				stepCount++
+
+				cfg.T().Logf(
+					"[StepCounter] step %d, Name - %q",
+					stepCount,
+					name,
+				)
+
+				next()
+			}
+		})
+
+		cfg.Runtime.EmitTestWrap(func(next axiom.TestAction) axiom.TestAction {
+			return func(cfg *axiom.Config) {
+				defer func() {
+					cfg.T().Logf(
+						"[Plugin] test %q with total steps - %d",
+						cfg.Case.Name,
+						stepCount,
+					)
+				}()
+
+				next(cfg)
+			}
+		})
+	}
+}

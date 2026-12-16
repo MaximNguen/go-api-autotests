@@ -30,6 +30,7 @@ var coursesRunner = testRunner.Join(
 		axiom.WithRunnerResource("course-client", courseClientResourse),
 		axiom.WithRunnerFixture("course-data", courseDataFixture),
 		axiom.WithRunnerFixture("unpublished-course", unpublishedCourseFixture),
+		axiom.WithRunnerPlugins(stepCounterPlugin()),
 	),
 )
 
