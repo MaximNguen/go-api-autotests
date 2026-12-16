@@ -21,7 +21,7 @@ var coursesRunner = testRunner.Join(
 		axiom.WithRunnerContext(
 			axiom.WithContextData("service", "courses-service"),
 		),
-		axiom.WithRunnerRetry(axiom.WithRetryTimes(3), axiom.WithRetryDelay(200*time.Millisecond)),
+		axiom.WithRunnerParallel(axiom.WithParallelEnabled()),
 		axiom.WithRunnerSkip(
 			axiom.WithSkipEnabled(os.Getenv("SKIP_COURSES_TESTS") == "true"),
 			axiom.WithSkipReason("course tests are disabled by SKIP_COURSES_TESTS"),
@@ -47,7 +47,6 @@ func (s *AxiomSuite) TestCourseCanBeCreated() {
 			axiom.WithContextRaw(s.T().Context()),
 			axiom.WithContextData("operation", "create-course"),
 		),
-		axiom.WithCaseRetry(axiom.WithRetryTimes(1)),
 	)
 
 	s.RunCase(testCase, courseToolset.Action(func(cfg *axiom.Config, tools *axiomCourseTools) {
