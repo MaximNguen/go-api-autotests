@@ -41,3 +41,36 @@ func (f *Fake) LastName() string {
 func (f *Fake) MiddleName() string {
 	return f.faker.MiddleName()
 }
+
+func (f *Fake) Title() string {
+	return f.faker.Sentence(4)
+}
+
+func (f *Fake) Description() string {
+	return f.faker.Sentence(12)
+}
+
+func (f *Fake) Filename() string {
+	return fmt.Sprintf("file-%s.txt", f.faker.UUID())
+}
+
+func (f *Fake) Directory() string {
+	return f.faker.Sentence(12)
+}
+
+func (f *Fake) Content() []byte {
+	return []byte(f.faker.Sentence(12))
+}
+
+func (f *Fake) MaxScore() int {
+	return f.faker.Number(50, 100)
+}
+func (f *Fake) MinScore() int {
+	return f.faker.Number(1, 30)
+}
+func (f *Fake) EstimatedTime() string {
+	return fmt.Sprintf("%d weeks", f.faker.Number(1, 5))
+}
+func (f *Fake) OrderIndex() int {
+	return f.faker.Number(1, 100)
+}
